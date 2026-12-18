@@ -9,6 +9,8 @@
 CODYSSEY AI/SW 기초 과정의 웹 기초와 프론트엔드
 미션 1-2 프로젝트입니다.
 
+**과제명:** 버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만들기
+
 간호학 전공 학생이 국가고시를 준비하면서 틀린 문제를
 등록하고, 학습 및 복습 현황을 관리할 수 있는
 React 기반 SPA를 구현했습니다.
@@ -19,7 +21,174 @@ React 기반 SPA를 구현했습니다.
 
 <br>
 
-## 2. 기술 스택
+## 2. 핵심 과제 구현 — SPA와 부드러운 화면 전환
+
+**미션 1-2 과제: 버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만들기**
+
+이 프로젝트의 핵심은 단순히 여러 페이지를 만드는 것이 아니라,
+React Router를 사용하여 브라우저 문서 전체를 다시 불러오지 않고
+사용자의 메뉴 선택에 따라 화면을 전환하는 SPA(Single Page Application)를 구현하는 것입니다.
+여기에 CSS 진입 애니메이션을 적용하여 자연스러운 전환 효과를 제공합니다.
+
+<br>
+
+### 2-1. SPA와 MPA의 차이
+
+```mermaid
+flowchart TB
+    subgraph MPA["MPA — 전통적인 페이지 이동"]
+        direction LR
+        M1["홈 화면"] -->|메뉴 클릭| M2["서버에 새 HTML 문서 요청"]
+        M2 --> M3["전체 문서 다시 로드"]
+        M3 --> M4["오답노트 화면"]
+    end
+
+    subgraph SPA["SPA — NurseYong Note"]
+        direction LR
+        S1["홈 화면"] -->|메뉴 클릭| S2["React Router가 URL 변경"]
+        S2 --> S3["공통 레이아웃 유지<br/>본문 컴포넌트 교체"]
+        S3 --> S4["오답노트 화면"]
+    end
+
+    classDef reload fill:#fff0e6,stroke:#c46b35,color:#713b1c
+    classDef client fill:#eaf3ff,stroke:#2563eb,color:#173d7a
+    class M2,M3 reload
+    class S2,S3 client
+```
+
+| 비교 항목 | MPA | SPA (본 프로젝트) |
+|---|---|---|
+| 페이지 이동 | 새 HTML 문서 요청 | 클라이언트 라우팅 |
+| 화면 갱신 | 문서 전체를 다시 로드 | 현재 앱에서 필요한 화면을 변경 |
+| 공통 레이아웃 | 페이지 이동 시 다시 구성 | Header와 Footer 유지 |
+| 데이터 처리 | 구현 방식에 따라 서버에서 제공 | 필요한 데이터를 Supabase API로 비동기 조회 |
+
+SPA도 최초 접속 시 HTML과 JavaScript 등의 파일을 불러오며,
+화면에 필요한 오답 데이터는 별도로 서버에 요청합니다.
+따라서 SPA는 서버 통신이 없는 방식이 아니라,
+메뉴 이동 시 문서 전체를 다시 로드하지 않는 방식입니다.
+
+<br>
+
+### 2-2. 화면 전환 시 유지되는 영역과 변경되는 영역
+
+로그인한 사용자가 홈에서 오답노트 메뉴를 선택하는 상황입니다.
+
+```mermaid
+flowchart LR
+    subgraph HOME["이동 전 — /"]
+        direction TB
+        H1["공통 Header<br/>홈 · 오답노트 · 오답 등록 · 서비스 소개"]
+        H2["Outlet<br/>HomePage — 학습 대시보드"]
+        H3["공통 Footer"]
+        H1 --- H2 --- H3
+    end
+
+    subgraph NOTES["이동 후 — /notes"]
+        direction TB
+        N1["공통 Header<br/>홈 · 오답노트 · 오답 등록 · 서비스 소개"]
+        N2["Outlet<br/>NotesPage — 오답 목록"]
+        N3["공통 Footer"]
+        N1 --- N2 --- N3
+    end
+
+    HOME -->|오답노트 클릭| NOTES
+    classDef shared fill:#e8eff5,stroke:#8295a8,color:#26394a
+    classDef changed fill:#eaf3ff,stroke:#2563eb,color:#173d7a,stroke-width:2px
+    class H1,H3,N1,N3 shared
+    class H2,N2 changed
+```
+
+회색 영역의 공통 레이아웃은 유지되고, 파란색 영역의 본문이 바뀝니다.
+헤더의 활성 메뉴 표시처럼 필요한 상태는 함께 갱신됩니다.
+
+| 구현 파일 | 핵심 코드 | 역할 |
+|---|---|---|
+| [Header.jsx](src/components/Header.jsx) | NavLink | 메뉴 이동 및 활성 경로 표시 |
+| [App.jsx](src/App.jsx) | BrowserRouter, Routes, Route | URL에 맞는 페이지 구성 |
+| [MainLayout.jsx](src/layouts/MainLayout.jsx) | Outlet | 공통 레이아웃 내부에 현재 페이지 표시 |
+| [ProtectedRoute.jsx](src/components/ProtectedRoute.jsx) | Navigate, Outlet | 인증 상태에 따른 접근 제어 |
+
+<br>
+
+### 2-3. 클릭부터 화면 변경까지
+
+```mermaid
+sequenceDiagram
+    actor U as 사용자
+    participant H as Header (NavLink)
+    participant R as React Router
+    participant L as MainLayout (Outlet)
+    participant P as NotesPage
+    participant S as Supabase
+
+    U->>H: 오답노트 메뉴 클릭
+    H->>R: /notes로 이동
+    Note over R: 로그인 상태 확인 (ProtectedRoute)
+    R->>L: 매칭된 페이지 반영
+    L->>P: 오답노트 본문 표시
+    Note over P: CSS 진입 애니메이션 시작
+    P->>S: 오답 목록 비동기 조회
+    S-->>P: 데이터 또는 오류 응답
+    P-->>U: 목록·빈 상태·오류 화면 표시
+```
+
+React Router는 경로에 맞는 컴포넌트를 렌더링하고,
+Supabase에서 가져온 데이터는 별도의 상태 갱신을 통해 화면에 반영합니다.
+
+<br>
+
+### 2-4. CSS로 구현한 부드러운 페이지 진입 효과
+
+```mermaid
+flowchart LR
+    A["시작 · 0ms<br/>opacity: 0<br/>아래로 8px"] --> B["진입 중<br/>투명도 증가<br/>위로 이동"] --> C["완료 · 300ms<br/>opacity: 1<br/>원래 위치"]
+    classDef step fill:#eaf3ff,stroke:#2563eb,color:#173d7a
+    class A,B,C step
+```
+
+[src/index.css](src/index.css#L102-L118)에 적용된 실제 코드입니다.
+
+```css
+.container > section {
+  animation: pageIn 0.3s ease-out;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+```
+
+- `opacity`: 투명한 상태에서 선명하게 표시합니다.
+- `translateY`: 아래로 이동해 있던 본문을 원래 위치로 전환합니다.
+- `0.3s ease-out`: 짧은 시간 동안 점차 감속하는 움직임을 적용합니다.
+- `prefers-reduced-motion`: 사용자가 모션 감소를 설정하면 애니메이션과 전환 효과를 비활성화합니다.
+
+현재 구현은 새 본문의 진입 애니메이션이며, 이전 화면의 퇴장 애니메이션은 포함하지 않습니다.
+라우팅과 시각적 애니메이션은 별도의 기능으로 구현되어 있습니다.
+
+<br>
+
+### 2-5. 평가자가 직접 확인하는 방법
+
+1. [배포 주소](https://nurseyong-note.vercel.app)에 접속합니다.
+2. 홈 → 서비스 소개 → 홈 메뉴를 차례대로 클릭합니다.
+3. 주소는 변경되지만 공통 헤더와 푸터가 유지되는지 확인합니다.
+4. 본문이 아래에서 위로 부드럽게 등장하는지 확인합니다.
+5. 평가용 계정으로 로그인한 후 오답노트와 오답 등록 페이지에서도 화면 전환을 확인합니다.
+6. 개발자 도구의 Network 탭에서 메뉴 이동 시 새로운 Document 요청이 발생하지 않는지 확인합니다. API 요청은 발생할 수 있습니다.
+
+<br>
+
+## 3. 기술 스택
 
 | 기술 | 버전 | 활용 목적 |
 |---|---|---|
@@ -38,7 +207,7 @@ React 기반 SPA를 구현했습니다.
 
 <br>
 
-## 3. 주요 기능
+## 4. 주요 기능
 
 - 사용자 로그인 및 로그아웃
 - 사용자별 오답 데이터 관리
@@ -53,7 +222,7 @@ React 기반 SPA를 구현했습니다.
 
 <br>
 
-## 4. 시스템 아키텍처
+## 5. 시스템 아키텍처
 
 ```mermaid
 flowchart LR
@@ -70,7 +239,7 @@ Supabase의 데이터 API와 인증 기능을 활용했습니다.
 
 <br>
 
-## 5. 프로젝트 구조
+## 6. 프로젝트 구조
 
 ```text
 src/
@@ -116,7 +285,7 @@ src/
 
 <br>
 
-## 6. 라우팅 구조
+## 7. 라우팅 구조
 
 | URL | 페이지 | 접근 권한 |
 |---|---|---|
@@ -137,9 +306,9 @@ flowchart TD
     B --> E[AboutPage]
     B --> F[ProtectedRoute]
     F --> G[NotesPage]
-    G --> H[NoteDetailPage]
+    F --> H[NoteDetailPage]
     F --> I[NoteCreatePage]
-    H --> J[NoteEditPage]
+    F --> J[NoteEditPage]
     B --> K[NotFoundPage]
 ```
 
@@ -148,7 +317,7 @@ React Router의 BrowserRouter와 Outlet을 활용하여
 
 <br>
 
-## 7. 재사용 컴포넌트 설계
+## 8. 재사용 컴포넌트 설계
 
 | 컴포넌트 | Props | 역할 |
 |---|---|---|
@@ -180,7 +349,7 @@ flowchart TD
 
 <br>
 
-## 8. 상태 관리 설계
+## 9. 상태 관리 설계
 
 | 상태 | 관리 위치 | 관리 이유 |
 |---|---|---|
@@ -215,7 +384,7 @@ flowchart LR
 
 <br>
 
-## 9. 비동기 처리
+## 10. 비동기 처리
 
 useEffect를 사용하여 컴포넌트가 마운트되거나
 사용자 ID, 상세 ID, 재요청 번호 등이 변경될 때
@@ -237,7 +406,7 @@ useEffect의 정리 함수에서 이전 요청의 결과가
 
 <br>
 
-## 10. CRUD 구현
+## 11. CRUD 구현
 
 | 기능 | Supabase 메서드 | 처리 결과 |
 |---|---|---|
@@ -251,7 +420,7 @@ Supabase PostgreSQL에 저장합니다.
 
 <br>
 
-## 11. 데이터베이스 구조
+## 12. 데이터베이스 구조
 
 테이블명: notes
 
@@ -271,7 +440,7 @@ Supabase PostgreSQL에 저장합니다.
 
 <br>
 
-## 12. 보안 및 인증
+## 13. 보안 및 인증
 
 - Supabase Auth를 이용한 이메일·비밀번호 인증
 - Context API를 이용한 로그인 상태 관리
@@ -287,7 +456,7 @@ Supabase RLS 정책을 통해 검증합니다.
 
 <br>
 
-## 13. 성능 최적화
+## 14. 성능 최적화
 
 NotesPage에서 useMemo를 이용하여 검색 및
 복습 상태 필터링 결과를 메모이제이션했습니다.
@@ -305,7 +474,7 @@ NotesPage에서 useMemo를 이용하여 검색 및
 
 <br>
 
-## 14. 보너스 과제 구현
+## 15. 보너스 과제 구현
 
 필수 기능 외에도 전역 상태 관리, 메모이제이션을 통한 성능 최적화,
 사용자 인증 및 보호 라우트를 구현했습니다.
@@ -316,7 +485,7 @@ NotesPage에서 useMemo를 이용하여 검색 및
 | 성능 최적화 | useMemo | 오답 목록의 검색·복습 상태 필터링 결과 재사용 |
 | 인증 및 접근 제어 | Supabase Auth, ProtectedRoute, RLS | 로그인 사용자만 오답 관리 페이지에 접근하고 자신의 데이터만 조회·변경 |
 
-### 14-1. Context API를 활용한 전역 상태 관리
+### 15-1. Context API를 활용한 전역 상태 관리
 
 - AuthProvider에서 로그인 세션, 사용자 정보, 인증 로딩 상태를 관리합니다.
 - Supabase의 `onAuthStateChange`를 구독하여 인증 상태 변경을 반영합니다.
@@ -328,7 +497,7 @@ NotesPage에서 useMemo를 이용하여 검색 및
 
 <br>
 
-### 14-2. useMemo를 활용한 성능 최적화
+### 15-2. useMemo를 활용한 성능 최적화
 
 - 오답 목록, 검색어, 복습 상태 필터를 의존성으로 지정합니다.
 - 세 값이 변하지 않을 때 기존 필터링 결과를 재사용하여 불필요한 목록 재계산을 줄입니다.
@@ -340,7 +509,7 @@ NotesPage에서 useMemo를 이용하여 검색 및
 
 <br>
 
-### 14-3. Supabase Auth를 활용한 사용자 인증
+### 15-3. Supabase Auth를 활용한 사용자 인증
 
 - 이메일과 비밀번호로 로그인하고 로그아웃할 수 있습니다.
 - ProtectedRoute에서 인증 상태를 검사하고, 로그인하지 않은 사용자를 로그인 페이지로 이동시킵니다.
@@ -352,7 +521,7 @@ NotesPage에서 useMemo를 이용하여 검색 및
 
 <br>
 
-## 15. 반응형 디자인
+## 16. 반응형 디자인
 
 | 브레이크포인트 | 주요 변경 사항 |
 |---|---|
@@ -367,7 +536,7 @@ prefers-reduced-motion을 함께 적용했습니다.
 
 <br>
 
-## 16. 로컬 실행 방법
+## 17. 로컬 실행 방법
 
 ### 저장소 복제
 
@@ -411,7 +580,7 @@ npm run preview
 
 <br>
 
-## 17. 배포
+## 18. 배포
 
 Vercel과 GitHub 저장소를 연동했습니다.
 
@@ -426,7 +595,7 @@ React Router가 해당 경로를 처리하도록 구성했습니다.
 
 <br>
 
-## 18. 평가 방법
+## 19. 평가 방법
 
 평가용 계정은 별도로 제공합니다.
 
@@ -442,7 +611,7 @@ React Router가 해당 경로를 처리하도록 구성했습니다.
 
 <br>
 
-## 19. 향후 개선 사항
+## 20. 향후 개선 사항
 
 - 일반 사용자 회원가입 및 비밀번호 재설정
 - 과목별 상세 학습 통계
@@ -453,7 +622,7 @@ React Router가 해당 경로를 처리하도록 구성했습니다.
 
 <br>
 
-## 20. 프로젝트 회고
+## 21. 프로젝트 회고
 
 간호학 학습에 활용할 수 있는 웹 서비스를 개발하면서
 React의 컴포넌트 구조와 상태 관리,
