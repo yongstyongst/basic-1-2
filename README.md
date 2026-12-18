@@ -34,27 +34,7 @@ React Router를 사용하여 브라우저 문서 전체를 다시 불러오지 �
 
 ### 2-1. SPA와 MPA의 차이
 
-```mermaid
-flowchart TB
-    subgraph MPA["MPA — 전통적인 페이지 이동"]
-        direction LR
-        M1["홈 화면"] -->|메뉴 클릭| M2["서버에 새 HTML 문서 요청"]
-        M2 --> M3["전체 문서 다시 로드"]
-        M3 --> M4["오답노트 화면"]
-    end
-
-    subgraph SPA["SPA — NurseYong Note"]
-        direction LR
-        S1["홈 화면"] -->|메뉴 클릭| S2["React Router가 URL 변경"]
-        S2 --> S3["공통 레이아웃 유지<br/>본문 컴포넌트 교체"]
-        S3 --> S4["오답노트 화면"]
-    end
-
-    classDef reload fill:#fff0e6,stroke:#c46b35,color:#713b1c
-    classDef client fill:#eaf3ff,stroke:#2563eb,color:#173d7a
-    class M2,M3 reload
-    class S2,S3 client
-```
+![MPA는 페이지 이동 시 새 HTML 문서를 요청해 전체 화면을 다시 로드하고, NurseYong Note의 SPA는 React Router로 URL을 변경하고 공통 헤더와 푸터를 유지한 채 본문을 교체합니다.](docs/images/spa-mpa-comparison.png)
 
 | 비교 항목 | MPA | SPA (본 프로젝트) |
 |---|---|---|
