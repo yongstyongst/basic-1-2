@@ -1,3 +1,22 @@
+
+/* ==============================
+   1. 기본 설정 및 테마
+============================== */
+
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --radius: 12px;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -5,61 +24,314 @@
 body {
   margin: 0;
   font-family: "Malgun Gothic", sans-serif;
-  color: #1e293b;
-  background-color: #f8fafc;
+  background: var(--background);
+  color: var(--text);
+  line-height: 1.7;
 }
 
+#root {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ==============================
+   2. 헤더 및 네비게이션
+============================== */
+
 .header {
-  background-color: #ffffff;
-  padding: 20px 30px;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 20px max(20px, calc((100% - 1100px) / 2));
 }
 
 .header h1 {
-  color: #2563eb;
-  margin: 0 0 20px;
+  margin: 0 0 16px;
+  color: var(--primary);
+  font-size: 28px;
+  letter-spacing: -1px;
 }
 
 .header nav {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 18px;
 }
 
 .header nav a {
-  color: #64748b;
-  text-decoration: none;
+  padding: 5px 0;
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .header nav a.active {
-  color: #2563eb;
+  color: var(--primary);
   font-weight: bold;
+  border-bottom: 2px solid var(--primary);
 }
+
+/* ==============================
+   3. 공통 레이아웃
+============================== */
 
 .container {
+  flex: 1;
+  width: 100%;
   max-width: 1100px;
-  min-height: 70vh;
   margin: 0 auto;
-  padding: 40px 20px;
-}
-
-a {
-  color: #2563eb;
+  padding: 36px 20px;
 }
 
 footer {
-  padding: 20px;
+  padding: 24px;
   text-align: center;
-  color: #64748b;
-  border-top: 1px solid #e2e8f0;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
 }
 
-.note-form {
-  max-width: 720px;
+/* 페이지 진입 애니메이션 */
+
+.container > section {
+  animation: pageIn 0.3s ease-out;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==============================
+   4. 버튼
+============================== */
+
+button,
+.btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease,
+              transform 0.15s ease;
+}
+
+button:hover,
+.btn:hover {
+  background: var(--primary-dark);
+  text-decoration: none;
+}
+
+button:active,
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-secondary {
+  background: #e2e8f0;
+  color: var(--text);
+}
+
+.btn-secondary:hover {
+  background: #cbd5e1;
+}
+
+.btn-danger {
+  background: var(--danger);
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+}
+
+button:disabled,
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ==============================
+   5. 홈 및 대시보드
+============================== */
+
+.hero {
+  padding: 38px;
+  margin-bottom: 24px;
+  background: #eff6ff;
+  border-radius: 16px;
+}
+
+.hero h2 {
+  margin-top: 0;
+  color: #1e40af;
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+
+.hero p {
+  margin-bottom: 24px;
+  color: #475569;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card,
+.progress-card,
+.note-card,
+.note-detail,
+.note-form,
+.login-page {
   padding: 24px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.stat-card p {
+  margin-top: 0;
+  color: var(--muted);
+}
+
+.stat-card strong {
+  font-size: 34px;
+}
+
+.stat-blue strong {
+  color: var(--primary);
+}
+
+.stat-orange strong {
+  color: var(--warning);
+}
+
+.stat-green strong {
+  color: var(--success);
+}
+
+.progress-card {
+  margin-bottom: 24px;
+}
+
+.progress-card progress {
+  display: block;
+  width: 100%;
+  height: 18px;
+  margin-top: 15px;
+  accent-color: var(--primary);
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ==============================
+   6. 오답노트 목록 및 상세
+============================== */
+
+.notes-list {
+  display: grid;
+  gap: 16px;
+}
+
+.note-card {
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.note-card:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 3px 12px rgba(37, 99, 235, 0.08);
+}
+
+.note-card p {
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+.note-card h3 {
+  margin: 8px 0;
+}
+
+.note-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.note-filters input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.note-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.note-detail p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-detail hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+
+.delete-confirm {
+  background: #fef2f2;
+  padding: 20px;
+  margin-top: 24px;
+  border-radius: 10px;
+}
+
+.delete-confirm button {
+  margin-right: 8px;
+}
+
+/* ==============================
+   7. 로그인 및 입력 폼
+============================== */
+
+.note-form {
+  max-width: 760px;
+}
+
+.login-page {
+  max-width: 440px;
+  margin: 32px auto;
 }
 
 .note-form fieldset {
@@ -79,174 +351,131 @@ footer {
   font-weight: bold;
 }
 
+input:not([type="checkbox"]),
+textarea,
+select {
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+}
+
 .form-group input,
 .form-group textarea,
 .form-group select {
   width: 100%;
-  padding: 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font: inherit;
+}
+
+textarea {
+  resize: vertical;
 }
 
 .form-group [aria-invalid="true"] {
-  border-color: #dc2626;
+  border-color: var(--danger);
 }
 
-.field-error {
-  color: #dc2626;
+.field-error,
+[role="alert"] {
+  color: var(--danger);
   font-size: 14px;
 }
 
-.btn {
-  padding: 12px 20px;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-  font: inherit;
+:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
 }
 
-.btn-primary {
-  background-color: #2563eb;
-  color: white;
-}
+/* ==============================
+   8. 비동기 상태 UI
+============================== */
 
-.btn-secondary {
-  background-color: #e2e8f0;
-  color: #1e293b;
-}
-
-.btn-danger {
-  background-color: #dc2626;
-  color: white;
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.hero {
-  padding: 32px;
-  margin-bottom: 24px;
-  background: #eff6ff;
-  border-radius: 16px;
-}
-
-.hero h2 {
-  margin-top: 0;
-  color: #1d4ed8;
-}
-
-.hero p {
-  margin-bottom: 28px;
-}
-
-.hero .btn {
-  display: inline-block;
-  text-decoration: none;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.stat-card {
-  padding: 24px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-}
-
-.stat-card p {
-  margin-top: 0;
-  color: #64748b;
-}
-
-.stat-card strong {
-  font-size: 32px;
-}
-
-.stat-blue strong {
-  color: #2563eb;
-}
-
-.stat-orange strong {
-  color: #d97706;
-}
-
-.stat-green strong {
-  color: #16a34a;
-}
-
-.progress-card {
-  padding: 24px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  margin-bottom: 24px;
-}
-
-.progress-card progress {
-  display: block;
-  width: 100%;
-  height: 18px;
-  margin-top: 15px;
-  accent-color: #2563eb;
-}
-
-.section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.notes-list {
-  display: grid;
-  gap: 16px;
-}
-
-.note-card {
-  padding: 20px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: white;
-}
-
-.note-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+.loading,
+.error-state,
+.empty-state {
+  padding: 48px 20px;
   margin: 20px 0;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
 }
 
-.note-filters input,
-.note-filters select {
-  padding: 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+.loading {
+  color: var(--muted);
 }
 
-.note-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
+.loading::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto;
+  border: 3px solid #dbeafe;
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
 }
 
-@media (max-width: 600px) {
-  .stats-grid {
-    grid-template-columns: 1fr;
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==============================
+   9. 반응형 디자인
+============================== */
+
+@media (max-width: 768px) {
+  .container {
+    padding: 24px 16px;
   }
 
   .header {
-    padding: 20px;
+    padding: 16px;
+  }
+
+  .header nav {
+    gap: 12px;
+    font-size: 14px;
   }
 
   .hero {
     padding: 24px;
+  }
+
+  .hero h2 {
+    font-size: 24px;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .note-form,
+  .note-detail,
+  .login-page {
+    padding: 18px;
+  }
+
+  .note-filters {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
