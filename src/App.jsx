@@ -13,6 +13,8 @@ import AboutPage from './pages/AboutPage';
 import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
 
+// NavLink/Link/navigate에 따른 URL 매칭 → ProtectedRoute 인증 → Outlet 본문 렌더링.
+// MainLayout은 Header와 Footer를 유지하고, 등록/조회/수정 등 경로별 페이지를 전환한다.
 function App() {
   return (
     <AuthProvider>

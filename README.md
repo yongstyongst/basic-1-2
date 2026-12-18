@@ -19,6 +19,18 @@ React 기반 SPA를 구현했습니다.
 - 배포 URL: https://nurseyong-note.vercel.app
 - GitHub: https://github.com/yongstyongst/basic-1-2
 
+### 핵심 학습 및 평가 근거
+
+[16개 평가 항목별 구현 근거 요약 (ASSESSMENT.md)](ASSESSMENT.md) · [실제 배포 CRUD 검증](docs/deployment-crud-verification.md)
+
+| 평가 핵심 | 실제 구현 및 분리 이유 |
+|---|---|
+| 커스텀 훅 (#6·#10) | [useNotes](src/hooks/useNotes.js)는 목록·대시보드, [useNoteDetail](src/hooks/useNoteDetail.js)은 상세·수정 화면에서 조회, 로딩, 오류, 재시도를 공통화해 중복을 줄임. UI와 데이터 로직을 분리. |
+| Props와 State (#11) | [NoteForm](src/components/NoteForm.jsx)이 values/errors를 state로 관리하고 [Input](src/components/Input.jsx)에 value/onChange를 props로 전달. 입력 이벤트 → 부모 setValues → 다시 렌더링. 검색·필터는 NotesPage, 인증은 AuthProvider의 Context에 둠. |
+| useEffect (#12) | 최초 마운트 후 및 의존성 변경 시 조회. useNotes의 `[userId, requestId]`로 사용자 변경·재시도에 대응, useNoteDetail은 id와 key도 포함. cleanup에서 active=false로 이전 응답 반영 방지. 검색·필터는 API 재요청 없음. |
+| 기능 전체 흐름 (#15) | App의 /notes/new → NoteCreatePage → NoteForm 렌더 → onChange/setValues → handleSubmit/validate → Supabase insert → navigate('/notes') → useNotes 조회 → NoteCard 렌더링. |
+| Supabase (#16) | 인증·PostgreSQL·Data API·RLS로 기기 간 저장 및 사용자별 관리. PowerShell에서 VITE 설정값을 명령어로 입력하여 CommandNotFoundException 발생 → .env.local 파일에 저장하고 Vite 재시작 → 로컬 로그인 확인. Vercel에는 환경변수 별도 등록 후 배포 및 CRUD 검증. |
+
 <br>
 
 ## 2. 핵심 과제 구현 — SPA와 부드러운 화면 전환

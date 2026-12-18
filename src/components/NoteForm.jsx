@@ -29,6 +29,8 @@ function NoteForm({
   onSubmit,
   submitLabel = '오답 저장'
 }) {
+  // 폼의 values/errors는 여러 Input이 공동으로 사용하는 state이므로 부모 폼에 둔다.
+  // 초기값과 onSubmit은 등록/수정 페이지가 전달한 props이고 자식은 직접 변경하지 않는다.
   const [values, setValues] = useState({
     ...emptyValues,
     ...initialValues
@@ -38,6 +40,8 @@ function NoteForm({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
+  // 자식 Input의 onChange가 부모 handleChange를 호출해 setValues로 상태를 갱신한다.
+  // 변경된 state는 다음 렌더에서 value/error props로 다시 자식에게 내려간다.
   function handleChange(event) {
     const { name, value, type, checked } = event.target;
 
@@ -77,6 +81,8 @@ function NoteForm({
   async function handleSubmit(event) {
     event.preventDefault();
 
+    // 필수값 검증 실패는 필드별 errors; 서버 요청 실패는 submitError로 구분한다.
+    // 검증 성공 후에만 onSubmit을 호출하고 submitting 동안 필드/버튼을 비활성화한다.
     const validationErrors = validate();
 
     setErrors(validationErrors);

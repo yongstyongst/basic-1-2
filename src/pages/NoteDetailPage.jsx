@@ -26,6 +26,7 @@ function NoteDetailPage() {
     refetch
   } = useNoteDetail(id);
 
+  // 삭제 버튼 클릭 시 confirmDelete가 변경되어 확인 UI가 조건부 렌더링된다.
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -54,6 +55,7 @@ function NoteDetailPage() {
     }
   }
 
+  // 조회 상태의 우선순위: 로딩 → 오류(재시도) → 데이터 없음 → 상세 내용 렌더링.
   if (loading) {
     return <Loading message="오답을 불러오는 중입니다." />;
   }

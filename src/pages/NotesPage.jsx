@@ -11,6 +11,8 @@ import NoteCard from '../components/NoteCard';
 function NotesPage() {
   const { notes, loading, error, refetch } = useNotes();
 
+  // 검색/복습 필터는 목록 화면 전용 state로 둔다.
+  // 입력/선택 이벤트 → setter 호출 → useMemo 결과 계산 → NoteCard 목록 재렌더링.
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
 
@@ -57,6 +59,7 @@ function NotesPage() {
         </select>
       </div>
 
+      {/* 조회 로딩 → 오류 → 전체/검색 결과 없음 → 성공 목록 순으로 조건부 렌더링한다. */}
       {loading ? (
         <Loading message="오답노트를 불러오는 중입니다." />
       ) : error ? (
