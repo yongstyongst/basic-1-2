@@ -125,3 +125,128 @@ footer {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.hero {
+  padding: 32px;
+  margin-bottom: 24px;
+  background: #eff6ff;
+  border-radius: 16px;
+}
+
+.hero h2 {
+  margin-top: 0;
+  color: #1d4ed8;
+}
+
+.hero p {
+  margin-bottom: 28px;
+}
+
+.hero .btn {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  padding: 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.stat-card p {
+  margin-top: 0;
+  color: #64748b;
+}
+
+.stat-card strong {
+  font-size: 32px;
+}
+
+.stat-blue strong {
+  color: #2563eb;
+}
+
+.stat-orange strong {
+  color: #d97706;
+}
+
+.stat-green strong {
+  color: #16a34a;
+}
+
+.progress-card {
+  padding: 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.progress-card progress {
+  display: block;
+  width: 100%;
+  height: 18px;
+  margin-top: 15px;
+  accent-color: #2563eb;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notes-list {
+  display: grid;
+  gap: 16px;
+}
+
+.note-card {
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+}
+
+.note-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.note-filters input,
+.note-filters select {
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .header {
+    padding: 20px;
+  }
+
+  .hero {
+    padding: 24px;
+  }
+}
