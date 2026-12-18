@@ -54,30 +54,7 @@ SPA도 최초 접속 시 HTML과 JavaScript 등의 파일을 불러오며,
 
 로그인한 사용자가 홈에서 오답노트 메뉴를 선택하는 상황입니다.
 
-```mermaid
-flowchart LR
-    subgraph HOME["이동 전 — /"]
-        direction TB
-        H1["공통 Header<br/>홈 · 오답노트 · 오답 등록 · 서비스 소개"]
-        H2["Outlet<br/>HomePage — 학습 대시보드"]
-        H3["공통 Footer"]
-        H1 --- H2 --- H3
-    end
-
-    subgraph NOTES["이동 후 — /notes"]
-        direction TB
-        N1["공통 Header<br/>홈 · 오답노트 · 오답 등록 · 서비스 소개"]
-        N2["Outlet<br/>NotesPage — 오답 목록"]
-        N3["공통 Footer"]
-        N1 --- N2 --- N3
-    end
-
-    HOME -->|오답노트 클릭| NOTES
-    classDef shared fill:#e8eff5,stroke:#8295a8,color:#26394a
-    classDef changed fill:#eaf3ff,stroke:#2563eb,color:#173d7a,stroke-width:2px
-    class H1,H3,N1,N3 shared
-    class H2,N2 changed
-```
+![홈에서 오답노트 메뉴를 클릭하면 공통 MainLayout의 Header와 Footer는 유지되고, Outlet에 표시되는 HomePage가 NotesPage로 바뀝니다. 활성 메뉴 표시도 변경됩니다.](docs/images/spa-layout-transition.png)
 
 회색 영역의 공통 레이아웃은 유지되고, 파란색 영역의 본문이 바뀝니다.
 헤더의 활성 메뉴 표시처럼 필요한 상태는 함께 갱신됩니다.
