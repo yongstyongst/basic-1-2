@@ -588,3 +588,157 @@ React의 컴포넌트 구조와 상태 관리,
 특히 사용자 이벤트가 상태 변경으로 이어지고,
 변경된 상태가 화면에 반영되는 과정을
 실제 서비스에서 구현할 수 있었습니다.
+
+<br>
+
+## 22. 과제 학습 목표별 구현 및 평가 설명
+
+CODYSSEY 미션 1-2의 다섯 가지 학습 목표를 실제 NurseYong Note 구현 사례와 연결하여 정리했습니다.
+각 그림은 화면 캡처가 아닌 코드 구조와 동작 원리를 설명하기 위한 개념도입니다.
+
+<br>
+
+### 22-1. 컴포넌트는 왜 필요하고, 어떤 기준으로 분리했는가?
+
+![오답 등록과 수정 페이지가 공통 NoteForm을 사용하며, NoteForm은 Input과 Button을 재사용하는 구조.](docs/images/learning-components.png)
+
+| 분리 기준 | 적용 사례 | 기대 효과 |
+|---|---|---|
+| 화면 단위 | HomePage, NotesPage, NoteCreatePage, NoteEditPage | 페이지별 역할 분리 |
+| 반복 사용 | NoteForm, Input, Button, NoteCard | 중복 코드 감소 |
+| 공통 상태 표시 | Loading, ErrorState, EmptyState | 일관된 사용자 경험 |
+| 로직 분리 | useNotes, useNoteDetail, useAuth | 데이터 조회·인증 로직 재사용 |
+
+**평가 설명**
+
+> 오답 등록과 수정에는 동일한 항목의 입력 양식이 필요하기 때문에 NoteForm이라는 공통 컴포넌트로 분리했습니다. 입력 필드와 버튼도 별도로 구성하여 반복 사용합니다. 기능의 역할과 반복 사용 여부, 변경 범위를 기준으로 컴포넌트를 분리했기 때문에 중복을 줄이고 유지보수를 쉽게 할 수 있습니다.
+
+**관련 파일:** [NoteCreatePage.jsx](src/pages/NoteCreatePage.jsx) · [NoteEditPage.jsx](src/pages/NoteEditPage.jsx) · [NoteForm.jsx](src/components/NoteForm.jsx) · [Input.jsx](src/components/Input.jsx) · [Button.jsx](src/components/Button.jsx)
+
+**핵심 키워드:** 재사용성, 역할 분리, 유지보수성
+
+<br>
+
+### 22-2. Props와 State의 차이 및 상태의 위치
+
+![NoteForm이 State를 관리하고 value와 onChange를 Input에 Props로 전달하며, 입력 이벤트가 부모의 상태 변경 함수로 연결되는 모습.](docs/images/learning-props-state.png)
+
+| 구분 | Props | State |
+|---|---|---|
+| 의미 | 부모에게서 전달받는 값이나 함수 | 컴포넌트가 관리하는 상태 |
+| 변경 | 전달받은 컴포넌트에서 직접 변경하지 않음 | 상태 설정 함수를 통해 갱신 |
+| 실제 적용 | Input의 value, onChange | NoteForm의 values, errors |
+| 흐름 | 부모에서 자식으로 전달 | 상태 갱신 후 다시 렌더링 |
+
+**상태를 배치한 기준**
+
+| 상태 | 관리 위치 | 배치 이유 |
+|---|---|---|
+| 폼 입력값, 검증 오류, 제출 여부 | NoteForm | 폼 내부에서 관리할 정보 |
+| 검색어, 복습 필터 | NotesPage | 목록 화면에서 사용하는 정보 |
+| 오답 목록, 로딩, 오류 | useNotes | 조회 로직과 관련 상태를 함께 관리 |
+| 로그인 세션, 사용자 정보 | AuthProvider / AuthContext | 여러 페이지와 헤더에서 공유 |
+
+**평가 설명**
+
+> 입력값은 부모인 NoteForm에서 State로 관리하고, 자식 Input에는 값과 이벤트 처리 함수를 Props로 전달했습니다. 사용자가 입력하면 자식에서 부모의 handleChange가 호출되어 setValues로 상태가 변경되고, 다시 렌더링된 값이 자식에게 전달됩니다. 여러 자식에서 필요한 값은 공통 부모에 두고, 앱 전반에서 필요한 인증 상태는 Context에 두었습니다.
+
+React의 데이터 전달은 하향 흐름이며, 자식은 전달받은 콜백을 호출해 부모의 상태 변경을 요청합니다. Props 자체를 직접 변경하지 않습니다.
+
+**관련 파일:** [NoteForm.jsx](src/components/NoteForm.jsx) · [Input.jsx](src/components/Input.jsx) · [NotesPage.jsx](src/pages/NotesPage.jsx) · [AuthProvider.jsx](src/context/AuthProvider.jsx)
+
+**핵심 키워드:** 단방향 데이터 흐름, 제어 컴포넌트(Controlled Component), 상태의 배치
+
+<br>
+
+### 22-3. useEffect의 실행 시점과 데이터 요청
+
+![useNotes에서 useEffect가 사용자 ID와 요청 번호에 따라 Supabase 데이터를 조회하고, 결과를 State에 반영하는 과정과 정리 함수의 역할.](docs/images/learning-useeffect.png)
+
+[useNotes.js](src/hooks/useNotes.js)의 의존성 배열은 다음과 같습니다.
+
+```javascript
+[userId, requestId]
+```
+
+| 상황 | 동작 |
+|---|---|
+| 최초 마운트 및 사용자 ID 확인 | 사용자 ID가 존재하면 데이터를 조회 |
+| userId 변경 | 변경된 사용자의 데이터 다시 조회 |
+| 재시도 버튼 클릭 | requestId 증가 → useEffect 재실행 |
+| 검색어 변경 | 기존 notes를 필터링, API 재요청 없음 |
+| 복습 필터 변경 | 기존 notes를 필터링, API 재요청 없음 |
+| 컴포넌트 제거 또는 Effect 재실행 | 정리 함수에서 active = false 처리 |
+
+**평가 설명**
+
+> useEffect는 렌더링 결과가 DOM에 반영된 후 외부 데이터 요청을 실행하는 데 사용했습니다. useNotes에서는 userId와 requestId를 의존성으로 지정해서 사용자가 변경되거나 재시도할 때 다시 조회하도록 구현했습니다. 검색어와 복습 필터는 이미 가져온 데이터를 대상으로 계산하기 때문에 별도 데이터 요청이 발생하지 않습니다.
+
+정리 함수에서 `active = false`를 설정하여 이전 요청이 완료되더라도 더 이상 유효하지 않은 결과가 현재 상태에 반영되지 않도록 했습니다. 이 방식은 실제 네트워크 요청을 취소하는 방식과는 다릅니다.
+
+**관련 파일:** [useNotes.js](src/hooks/useNotes.js) · [useNoteDetail.js](src/hooks/useNoteDetail.js) · [NotesPage.jsx](src/pages/NotesPage.jsx)
+
+**핵심 키워드:** 의존성 배열, 비동기 데이터 조회, Cleanup
+
+<br>
+
+### 22-4. 비동기 흐름에서 로딩·성공·실패·빈 상태 표현
+
+![NotesPage의 네 가지 UI 상태: Loading, Success, Error, Empty. 각 상태는 조건부 렌더링에 따라 서로 다른 컴포넌트로 표현됩니다.](docs/images/learning-async-states.png)
+
+| 상태 | 조건 및 표시 방식 | 구현 컴포넌트 |
+|---|---|---|
+| 로딩 | loading이 true이면 로딩 메시지 표시 | Loading |
+| 성공 | 조회 성공 및 조건에 맞는 오답 존재 | NoteCard 목록 |
+| 실패 | error 값이 있으면 오류 메시지와 재시도 표시 | ErrorState |
+| 빈 상태 | 등록된 오답 없음 또는 검색·필터 결과 없음 | EmptyState |
+
+**평가 설명**
+
+> 데이터 요청은 즉시 완료되지 않으므로 로딩, 성공, 실패, 빈 상태를 구분했습니다. NotesPage에서는 로딩 여부와 오류, 데이터 개수를 차례로 검사하여 각 상태에 맞는 UI를 조건부 렌더링합니다. 실패한 경우 재시도할 수 있고, 데이터가 없는 경우 등록을 안내하며, 검색 결과만 없는 상황에는 검색 조건 초기화 기능을 제공합니다.
+
+**관련 파일:** [NotesPage.jsx](src/pages/NotesPage.jsx) · [Loading.jsx](src/components/Loading.jsx) · [ErrorState.jsx](src/components/ErrorState.jsx) · [EmptyState.jsx](src/components/EmptyState.jsx) · [NoteCard.jsx](src/components/NoteCard.jsx)
+
+**핵심 키워드:** 비동기 처리, 조건부 렌더링, 사용자 경험
+
+<br>
+
+### 22-5. 하나의 기능으로 연결하는 React 전체 동작 과정
+
+오답 등록에 성공하는 상황을 예시로 라우팅, 컴포넌트, State, 이벤트, 비동기 처리와 렌더링을 연결했습니다.
+
+![오답 등록 기능의 전체 과정: 라우팅, NoteForm 렌더링, 입력 이벤트와 상태 변경, 유효성 검증, Supabase 저장, 목록 이동 및 조회, 새 오답 카드 렌더링.](docs/images/learning-feature-flow.png)
+
+| 단계 | 실제 구현 내용 |
+|---|---|
+| 라우팅 | /notes/new 경로에서 NoteCreatePage 표시 |
+| 컴포넌트 | NoteForm을 공통 입력 양식으로 사용 |
+| 상태 및 이벤트 | onChange → handleChange → setValues |
+| 제출 이벤트 | handleSubmit → validate → onSubmit |
+| 비동기 저장 | Supabase insert() |
+| 저장 성공 | navigate('/notes')로 목록 페이지 이동 |
+| 목록 조회 및 렌더링 | useNotes의 useEffect 실행 → State 변경 → NoteCard 표시 |
+
+**평가 설명**
+
+> 사용자가 오답 등록 메뉴를 클릭하면 React Router가 해당 페이지를 표시합니다. NoteForm에서는 사용자 입력 이벤트를 통해 State를 변경합니다. 저장 버튼을 누르면 유효성 검사를 거쳐 Supabase에 비동기로 데이터를 저장하고, 성공하면 목록 페이지로 이동합니다. 목록 화면에서는 useEffect로 최신 데이터를 조회하고 조회 결과에 따라 새롭게 등록된 오답을 카드로 표시합니다.
+
+유효성 검사에 실패하면 요청을 보내지 않고 검증 오류를 표시합니다. 저장에 실패하면 NoteForm의 제출 오류 상태를 표시하며 목록으로 이동하지 않습니다.
+
+**관련 파일:** [App.jsx](src/App.jsx) · [NoteCreatePage.jsx](src/pages/NoteCreatePage.jsx) · [NoteForm.jsx](src/components/NoteForm.jsx) · [useNotes.js](src/hooks/useNotes.js) · [NotesPage.jsx](src/pages/NotesPage.jsx)
+
+**핵심 키워드:** 라우팅 → 컴포넌트 → 상태와 이벤트 → 비동기 처리 → 렌더링
+
+<br>
+
+### 학습 목표별 구현 요약
+
+| 과제 학습 목표 | 실제 구현 사례 |
+|---|---|
+| 컴포넌트의 필요성과 분리 기준 | 공통 NoteForm, Input, Button과 페이지 분리 |
+| Props와 State의 차이 및 배치 | 제어 컴포넌트와 Context의 공유 상태 |
+| useEffect와 의존성 | useNotes, useNoteDetail에서 데이터 조회 |
+| 로딩·성공·실패·빈 상태 | 각 조회 상태에 따른 조건부 렌더링 |
+| 하나의 기능으로 전체 흐름 연결 | 오답 등록 → DB 저장 → 목록 갱신 |
+
+이 다섯 가지 학습 목표는 단순한 개념 정리가 아니라 프로젝트에서 실제 구현한 기능을 기준으로 설명할 수 있도록 구성했습니다.
