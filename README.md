@@ -196,6 +196,60 @@ Supabase의 데이터 API와 인증 기능을 활용했습니다.
 
 <br>
 
+### 5-1. Supabase를 선택한 이유
+
+오답노트에는 기기 간 데이터 공유, 지속적인 데이터 저장, 로그인 사용자별 오답 관리가 필요했습니다. 이번 과제에서는 인증과 PostgreSQL 데이터베이스, 데이터 API를 함께 제공하는 Supabase를 선택했습니다.
+
+| 대안 | 검토한 장단점 |
+|---|---|
+| LocalStorage | 구현이 단순하지만 브라우저별 저장이므로 기기 간 데이터 공유와 서버 기반 권한 제어를 별도로 구현해야 함 |
+| 별도 백엔드 직접 구축 | 서버와 인증, 데이터베이스를 직접 제어할 수 있지만 이번 프론트엔드 과제에서 추가 구축·운영 부담이 큼 |
+| Supabase (선택) | PostgreSQL, Auth, Data API를 연결해 CRUD 및 로그인 구현에 집중할 수 있으며 RLS로 사용자별 접근 권한을 제어할 수 있음 |
+
+오답의 과목, 제목, 문제, 정답, 복습 상태는 notes 테이블에서 관리하며 user_id로 사용자와 연결했습니다.
+
+<br>
+
+### 5-2. Supabase 연동 과정에서 겪은 어려움과 해결
+
+#### 실제 사례 1 — 환경변수 입력 위치 오류
+
+**문제:** Supabase Connect에서 제공한 Vite 환경변수 두 줄을 VS Code의 설정 파일이 아니라 PowerShell 터미널에 붙여넣어 `CommandNotFoundException`이 발생했습니다.
+
+당시 입력 형태(실제 값 제외):
+
+```text
+VITE_SUPABASE_URL=프로젝트_URL
+VITE_SUPABASE_PUBLISHABLE_KEY=프로젝트_키
+```
+
+**원인:** 위 형식은 Vite 환경변수 파일에 기록해야 하는 설정값이며 PowerShell 명령어가 아닙니다. 또한 Supabase Connect의 Next.js용 설정 대신 프로젝트에 맞는 React + Vite 설정을 선택해야 했습니다.
+
+**해결 과정:**
+
+1. 프로젝트 최상위 경로에 `.env.local` 파일을 생성했습니다.
+2. VS Code에서 파일을 열어 React + Vite용 프로젝트 URL과 Publishable Key를 각각 입력하고 저장했습니다.
+3. [supabase.js](src/lib/supabase.js)에서 `import.meta.env.VITE_SUPABASE_URL`, `import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY`를 읽어 `createClient()`로 연결했습니다.
+4. 환경변수가 누락되면 명확한 오류를 표시하도록 하고 개발 서버를 다시 실행했습니다.
+5. Supabase Authentication에서 테스트 사용자를 생성한 후 로컬 앱에서 로그인하고 오답노트 화면에 접근되는 것을 확인했습니다.
+
+**학습한 점:** 환경변수 파일과 쉘 명령어의 차이, Vite 환경변수 접두사, 설정 후 개발 서버 재시작의 필요성을 이해했습니다.
+
+#### 실제 사례 2 — 로컬과 배포 환경의 설정 분리
+
+로컬의 `.env.local`은 Git에서 추적하지 않기 때문에 Vercel에서 GitHub 저장소를 가져올 때 동일한 설정이 자동으로 전달되지 않습니다. Vercel 프로젝트 생성 시 Environment Variables 항목에 Vite에서 사용하는 두 변수명을 설정하여 배포하고, Production 배포 완료 화면과 배포 주소의 홈 화면을 확인했습니다.
+
+- [.gitignore](.gitignore): .env, .env.* 제외 및 .env.example 예외 허용
+- [.env.example](.env.example): 필요한 환경변수 이름만 제공
+- [supabase.js](src/lib/supabase.js): 환경변수 기반 클라이언트 생성
+- [schema.sql](supabase/schema.sql): notes 테이블, authenticated CRUD 권한, 사용자별 RLS 정책
+
+Publishable Key는 브라우저에서 사용하는 공개 가능한 키입니다. Vite의 VITE_ 변수는 브라우저 번들에 포함될 수 있으므로 Secret Key, service_role 키, DB 비밀번호는 프론트엔드에 넣지 않습니다. 데이터베이스의 RLS 정책으로 실제 사용자별 접근 범위를 제한합니다.
+
+**학습한 점:** 배포 환경과 로컬 환경의 설정을 구분하고, 데이터 접근 권한은 서버 측 정책으로 검증해야 함을 이해했습니다. 배포 완료 화면과 홈 화면 접속만으로 CRUD 전체 성공을 판단하지 않고, 배포 사이트에서 별도로 CRUD 동작을 검증합니다.
+
+<br>
+
 ## 6. 프로젝트 구조
 
 ```text
