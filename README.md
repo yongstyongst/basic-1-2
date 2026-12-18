@@ -2,6 +2,8 @@
 
 > 간호사 국가고시 합격을 위한 개인 맞춤형 오답 관리 서비스
 
+<br>
+
 ## 1. 프로젝트 소개
 
 CODYSSEY AI/SW 기초 과정의 웹 기초와 프론트엔드
@@ -14,6 +16,8 @@ React 기반 SPA를 구현했습니다.
 - 개발자: 용용
 - 배포 URL: https://nurseyong-note.vercel.app
 - GitHub: https://github.com/yongstyongst/basic-1-2
+
+<br>
 
 ## 2. 기술 스택
 
@@ -32,6 +36,8 @@ React 기반 SPA를 구현했습니다.
 
 버전은 package.json의 의존성 선언을 기준으로 작성했습니다.
 
+<br>
+
 ## 3. 주요 기능
 
 - 사용자 로그인 및 로그아웃
@@ -44,6 +50,8 @@ React 기반 SPA를 구현했습니다.
 - 로딩, 오류, 빈 데이터 상태 처리
 - 필수값 검증 및 제출 상태 표시
 - 반응형 화면 및 페이지 진입 애니메이션
+
+<br>
 
 ## 4. 시스템 아키텍처
 
@@ -59,6 +67,8 @@ flowchart LR
 
 별도의 백엔드 서버를 구축하지 않고,
 Supabase의 데이터 API와 인증 기능을 활용했습니다.
+
+<br>
 
 ## 5. 프로젝트 구조
 
@@ -104,6 +114,8 @@ src/
 라우트 단위 화면, 재사용 UI, 데이터 조회,
 전역 인증 상태를 각각의 역할에 따라 분리했습니다.
 
+<br>
+
 ## 6. 라우팅 구조
 
 | URL | 페이지 | 접근 권한 |
@@ -134,6 +146,8 @@ flowchart TD
 React Router의 BrowserRouter와 Outlet을 활용하여
 공통 헤더를 유지하면서 본문 화면을 전환합니다.
 
+<br>
+
 ## 7. 재사용 컴포넌트 설계
 
 | 컴포넌트 | Props | 역할 |
@@ -163,6 +177,8 @@ flowchart TD
     E --> F[Insert]
     E --> G[Update]
 ```
+
+<br>
 
 ## 8. 상태 관리 설계
 
@@ -197,6 +213,8 @@ flowchart LR
 4. 로그인 및 로그아웃 → 세션 변경 → 네비게이션 변경
 5. 삭제 버튼 클릭 → 확인 상태 변경 → 삭제 확인 UI 표시
 
+<br>
+
 ## 9. 비동기 처리
 
 useEffect를 사용하여 컴포넌트가 마운트되거나
@@ -217,6 +235,8 @@ flowchart TD
 useEffect의 정리 함수에서 이전 요청의 결과가
 현재 화면 상태를 변경하지 않도록 처리했습니다.
 
+<br>
+
 ## 10. CRUD 구현
 
 | 기능 | Supabase 메서드 | 처리 결과 |
@@ -228,6 +248,8 @@ useEffect의 정리 함수에서 이전 요청의 결과가
 
 모든 오답 데이터는 브라우저의 임시 저장소가 아닌
 Supabase PostgreSQL에 저장합니다.
+
+<br>
 
 ## 11. 데이터베이스 구조
 
@@ -247,6 +269,8 @@ Supabase PostgreSQL에 저장합니다.
 | created_at | TIMESTAMPTZ | 생성 일시 |
 | updated_at | TIMESTAMPTZ | 수정 일시 |
 
+<br>
+
 ## 12. 보안 및 인증
 
 - Supabase Auth를 이용한 이메일·비밀번호 인증
@@ -260,6 +284,8 @@ Supabase PostgreSQL에 저장합니다.
 프론트엔드의 보호 라우트는 사용자 경험을 위한
 접근 제어이며, 실제 데이터 접근 권한은
 Supabase RLS 정책을 통해 검증합니다.
+
+<br>
 
 ## 13. 성능 최적화
 
@@ -277,6 +303,8 @@ NotesPage에서 useMemo를 이용하여 검색 및
 현재 데이터 규모에서는 성능 개선 효과가 크지 않을
 수 있으나 React의 메모이제이션 원리를 적용했습니다.
 
+<br>
+
 ## 14. 반응형 디자인
 
 | 브레이크포인트 | 주요 변경 사항 |
@@ -289,6 +317,8 @@ NotesPage에서 useMemo를 이용하여 검색 및
 
 페이지 진입 애니메이션과
 prefers-reduced-motion을 함께 적용했습니다.
+
+<br>
 
 ## 15. 로컬 실행 방법
 
@@ -332,6 +362,8 @@ npm run build
 npm run preview
 ```
 
+<br>
+
 ## 16. 배포
 
 Vercel과 GitHub 저장소를 연동했습니다.
@@ -344,6 +376,8 @@ Vercel과 GitHub 저장소를 연동했습니다.
 vercel.json의 rewrite 설정을 통해
 SPA의 상세 경로에 직접 접속하거나 새로고침해도
 React Router가 해당 경로를 처리하도록 구성했습니다.
+
+<br>
 
 ## 17. 평가 방법
 
@@ -359,6 +393,8 @@ React Router가 해당 경로를 처리하도록 구성했습니다.
 8. 로그아웃 및 보호 라우트 확인
 9. 잘못된 URL 접근 시 Not Found 확인
 
+<br>
+
 ## 18. 향후 개선 사항
 
 - 일반 사용자 회원가입 및 비밀번호 재설정
@@ -367,6 +403,8 @@ React Router가 해당 경로를 처리하도록 구성했습니다.
 - 다크모드
 - CBT 방식의 오답 문제풀이
 - 자동화 테스트 추가
+
+<br>
 
 ## 19. 프로젝트 회고
 
