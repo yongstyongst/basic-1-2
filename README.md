@@ -19,6 +19,8 @@ React 기반 SPA를 구현했습니다.
 - 배포 URL: https://nurseyong-note.vercel.app
 - GitHub: https://github.com/yongstyongst/basic-1-2
 
+<br>
+
 ### 핵심 학습 및 평가 근거
 
 [16개 평가 항목별 구현 근거 요약 (ASSESSMENT.md)](ASSESSMENT.md) · [실제 배포 CRUD 검증](docs/deployment-crud-verification.md)
