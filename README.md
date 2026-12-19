@@ -510,6 +510,8 @@ NotesPage에서 useMemo를 이용하여 검색 및
 | 성능 최적화 | useMemo | 오답 목록의 검색·복습 상태 필터링 결과 재사용 |
 | 인증 및 접근 제어 | Supabase Auth, ProtectedRoute, RLS | 로그인 사용자만 오답 관리 페이지에 접근하고 자신의 데이터만 조회·변경 |
 
+<br>
+
 ### 15-1. Context API를 활용한 전역 상태 관리
 
 - AuthProvider에서 로그인 세션, 사용자 정보, 인증 로딩 상태를 관리합니다.
